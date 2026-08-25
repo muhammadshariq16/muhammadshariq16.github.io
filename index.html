@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhammad Shariq — UI/UX &amp; Graphic Designer</title>
+<meta name="description" content="Portfolio of Muhammad Shariq, a UI/UX and graphic designer based in Lahore, Pakistan — interface design, wireframing, prototyping, branding and marketing creatives." />
+<meta name="author" content="Muhammad Shariq" />
+<meta name="theme-color" content="#0A0A0A" />
+<link rel="canonical" href="https://muhammadshariq16.github.io/" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="alternate icon" href="assets/icon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="assets/icon-180.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Muhammad Shariq" />
+<meta property="og:title" content="Muhammad Shariq — UI/UX &amp; Graphic Designer" />
+<meta property="og:description" content="Interface design, wireframing, prototyping, branding and marketing creatives. Designing quiet interfaces with loud clarity." />
+<meta property="og:url" content="https://muhammadshariq16.github.io/" />
+<meta property="og:image" content="https://muhammadshariq16.github.io/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Muhammad Shariq — UI/UX &amp; Graphic Designer" />
+<meta name="twitter:description" content="Interface design, wireframing, prototyping, branding and marketing creatives." />
+<meta name="twitter:image" content="https://muhammadshariq16.github.io/assets/og-image.png" />
 <script src="./support.js"></script>
 <script>
 (function () {
@@ -114,6 +134,151 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var started = false;
+
+  function isPositioned(el) {
+    var pos = getComputedStyle(el).position;
+    return pos === 'absolute' || pos === 'fixed';
+  }
+
+  function collect() {
+    var targets = [];
+    var sections = [].slice.call(document.querySelectorAll('section[data-screen-label], footer[data-screen-label]'));
+    sections.forEach(function (sec) {
+      var label = sec.getAttribute('data-screen-label') || '';
+      if (/hero|marquee/i.test(label)) return;
+      var container = sec.querySelector(':scope > div') || sec;
+      var kids = [].slice.call(container.children);
+      kids.forEach(function (kid) {
+        if (isPositioned(kid)) return;
+        var cs = getComputedStyle(kid);
+        var inner = [].slice.call(kid.children);
+        // a grid / multi-item flex row reveals its items individually
+        if ((cs.display === 'grid' || cs.display === 'flex') && inner.length > 1 && inner.length <= 24 && kid.getBoundingClientRect().height > 60) {
+          inner.forEach(function (item, i) {
+            if (isPositioned(item)) return;
+            targets.push({ el: item, delay: Math.min(i * 70, 420) });
+          });
+        } else {
+          targets.push({ el: kid, delay: 0 });
+        }
+      });
+    });
+    return targets;
+  }
+
+  var pending = [], all = [];
+
+  // the design runtime re-renders and strips attributes it does not own — put them back
+  function guard(targets) {
+    var mo = new MutationObserver(function () {
+      for (var i = 0; i < all.length; i++) {
+        var t = all[i];
+        var want = t.shown ? 'in' : '';
+        if (t.el.getAttribute(t.attr) !== want) t.el.setAttribute(t.attr, want);
+      }
+    });
+    targets.forEach(function (t) {
+      mo.observe(t.el, { attributes: true, attributeFilter: ['class', 'style', 'data-ms-rv', 'data-ms-rv-img'] });
+    });
+  }
+
+  function checkPending() {
+    if (!pending.length) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var still = [];
+    for (var i = 0; i < pending.length; i++) {
+      var el = pending[i].el;
+      var r = el.getBoundingClientRect();
+      if ((r.top < vh - 18 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) && r.bottom > -80) { pending[i].shown = true; el.setAttribute(pending[i].attr, 'in'); }
+      else still.push(pending[i]);
+    }
+    pending = still;
+  }
+
+  function reveal() {
+    var targets = collect();
+    if (!targets.length) return false;
+    targets.forEach(function (t) {
+      var el = t.el;
+      if (el.hasAttribute('data-ms-rv') || el.hasAttribute('data-ms-rv-img')) return;
+      var isImg = el.tagName === 'IMG' || (el.children.length === 1 && el.children[0].tagName === 'IMG');
+      t.attr = isImg ? 'data-ms-rv-img' : 'data-ms-rv';
+      el.setAttribute(t.attr, '');
+    });
+    all = targets.slice();
+    guard(targets);
+
+    pending = targets.slice();
+    checkPending();
+    window.addEventListener('scroll', checkPending, { passive: true });
+    window.addEventListener('resize', checkPending, { passive: true });
+    // safety sweep: nothing stays invisible even inside clipped containers
+    var sweeps = 0;
+    var iv = window.setInterval(function () {
+      checkPending();
+      if (++sweeps > 40 || !pending.length) window.clearInterval(iv);
+    }, 400);
+    return true;
+  }
+
+  function scrollEffects() {
+    var bar = document.createElement('div');
+    bar.id = 'ms-progress';
+    document.body.appendChild(bar);
+    window.setInterval(function () { if (!document.body.contains(bar)) document.body.appendChild(bar); }, 1500);
+
+    var hero = document.querySelector('section#top');
+    var heroImg = hero ? hero.querySelector('img') : null;
+    var ticking = false;
+
+    function frame() {
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset || 0;
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      bar.style.transform = 'scaleX(' + Math.min(1, y / max) + ')';
+      document.body.classList.toggle('ms-scrolled', y > 40);
+      if (heroImg && y < window.innerHeight * 1.2) {
+        heroImg.style.transform = 'translate3d(0,' + (y * 0.18) + 'px,0) scale(1.06)';
+      }
+    }
+    function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(frame); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    frame();
+  }
+
+  var applied = false, anchor = null, quiet = null;
+
+  function tryApply() {
+    if (!document.querySelector('section[data-screen-label]')) return;
+    if (applied && anchor && document.contains(anchor)) return;   // still mounted, nothing to do
+    pending = []; all = [];
+    if (reveal()) {
+      applied = true;
+      anchor = all.length ? all[0].el : null;
+    }
+  }
+
+  function boot() {
+    if (reduce) return;
+    scrollEffects();
+    var schedule = function () {
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(tryApply, 450);   // wait for the runtime to stop re-rendering
+    };
+    var mo = new MutationObserver(schedule);
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    schedule();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </head>
@@ -246,6 +411,34 @@
   body.ms-locked { overflow: hidden !important; }
   @media (prefers-reduced-motion: reduce) {
     #ms-drawer, #ms-scrim, #ms-burger .ms-bar, #ms-drawer .ms-link, #ms-drawer .ms-cta, #ms-drawer .ms-foot { transition-duration: .01ms !important; transition-delay: 0s !important; }
+  }
+
+  /* ---- scroll reveal + scroll effects ---- */
+  html { scroll-behavior: smooth; }
+  [data-ms-rv] {
+    opacity: 0; transform: translate3d(0, 26px, 0);
+    transition: opacity .85s cubic-bezier(.22,1,.36,1), transform .95s cubic-bezier(.22,1,.36,1);
+  }
+  [data-ms-rv="in"] { opacity: 1; transform: translate3d(0, 0, 0); }
+  [data-ms-rv-img] { clip-path: inset(0 0 100% 0); opacity: .001; transition: clip-path 1.05s cubic-bezier(.22,1,.36,1), opacity .7s ease; }
+  [data-ms-rv-img="in"] { clip-path: inset(0 0 0 0); opacity: 1; }
+  [data-ms-rv]:nth-child(2), [data-ms-rv-img]:nth-child(2) { transition-delay: .07s; }
+  [data-ms-rv]:nth-child(3), [data-ms-rv-img]:nth-child(3) { transition-delay: .14s; }
+  [data-ms-rv]:nth-child(4), [data-ms-rv-img]:nth-child(4) { transition-delay: .21s; }
+  [data-ms-rv]:nth-child(5), [data-ms-rv-img]:nth-child(5) { transition-delay: .28s; }
+  [data-ms-rv]:nth-child(6), [data-ms-rv-img]:nth-child(6) { transition-delay: .35s; }
+  [data-ms-rv]:nth-child(n+7), [data-ms-rv-img]:nth-child(n+7) { transition-delay: .42s; }
+  #ms-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 100%;
+    transform: scaleX(0); transform-origin: 0 50%;
+    background: linear-gradient(90deg, #F5F5F5, #737373);
+    z-index: 150; opacity: 0; transition: opacity .45s ease; pointer-events: none;
+  }
+  body.ms-scrolled #ms-progress { opacity: .9; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    [data-ms-rv], [data-ms-rv-img] { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
+    #ms-progress { display: none !important; }
   }
 </style>
 </helmet>
